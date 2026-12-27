@@ -1,0 +1,42 @@
+def SuperabundantBounds.AEexponents : Prop :=
+∀ (b : ℝ),
+  1 < b →
+    ∃ N,
+      ∀ (n q : ℕ),
+        Superabundant n →
+          N ≤ n → Nat.Prime q → q ∣ n → caThreshold q (n.factorization q + 1) ≤ b * caThreshold n.maxPrimeFac 1
+def SuperabundantBounds.WindowInput : Prop :=
+∀ (b : ℝ),
+  1 < b →
+    ∃ k,
+      ∀ (N : ℝ),
+        ∀ᶠ (x : PPInput) in tailFilter,
+          ∃ P, Window.ready k N P.A ∧ Window.ready k N P.B ∧ Window.ready k N P.C ∧ Window.ready k N P.D
+def SuperabundantBounds.PairInput : Prop :=
+∀ (b : ℝ), 1 < b → ∀ᶠ (x : PPInput) in tailFilter, hasPair x b
+def SuperabundantBounds.ppTop : Filter PPInput :=
+comap PPInput.val atTop
+def SuperabundantBounds.scaleSA : PPInput → ℝ :=
+fun x => ↑(powerSum x.q x.a) / ↑x.a
+def SuperabundantBounds.logMaxSA : PPInput → ℝ :=
+fun x => log ↑(SuperabundantBounds.M x.val)
+def SuperabundantBounds.factorMaximum : (PPInput → ℝ) → ℕ → ℝ :=
+fun g d => if h : 1 < d then (factorInputs d).sup' ⋯ g else 0
+SuperabundantBounds.windows_verified : WindowInput
+SuperabundantBounds.pairs_verified : PairInput
+SuperabundantBounds.tail_upper_verified (b : ℝ) (hb : 1 < b) :
+  ∀ᶠ (x : PPInput) in tailFilter, logMaxSA x / scaleSA x < b
+SuperabundantBounds.large_upper_verified : largePowerUpper
+SuperabundantBounds.theorem51_verified :
+  Tendsto (fun x => log ↑(leastL x) / scaleSA x) ppTop (𝓝 1) ∧ Tendsto (fun x => logMaxSA x / scaleSA x) ppTop (𝓝 1)
+SuperabundantBounds.max_limit_verified : Tendsto (fun x => logMaxSA x / scaleSA x) ppTop (𝓝 1)
+SuperabundantBounds.logarithms_verified :
+  Tendsto (fun x => log ↑(leastL x) / log ↑(SuperabundantBounds.M x.val)) ppTop (𝓝 1)
+SuperabundantBounds.corollary52_verified :
+  Tendsto (fun d => log ↑(SuperabundantBounds.M d) / factorMaximum scaleSA d) atTop (𝓝 1)
+SuperabundantBounds.units_verified {n : ℕ → ℕ} (hs : ∀ (i : ℕ), Superabundant (n i)) (hn : Tendsto n atTop atTop) :
+  Tendsto (fun i => ↑(unitsSA (n i)) / primeCount (n i).maxPrimeFac) atTop (𝓝 1) ∧
+    Tendsto (fun i => primeCount (n i).maxPrimeFac / (log ↑(n i) / log (log ↑(n i)))) atTop (𝓝 1)
+SuperabundantBounds.aeExponents_verified : AEexponents
+SuperabundantBounds.original_transfer_verified :
+  Tendsto (fun x => log ↑(leastL x) / scaleSA x) ppTop (𝓝 1) ∧ Tendsto (fun x => logMaxSA x / scaleSA x) ppTop (𝓝 1)
